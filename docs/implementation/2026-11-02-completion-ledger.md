@@ -23,6 +23,19 @@ Any operator-authorized Oracle VM may be used for isolated development, build/te
 
 Evidence: [November 6 Codex durable worker verification](../verification/2026-11-06-codex-durable-workers.md), [Codex DAG audit](2026-11-04-codex-dag-audit.md), [worker pool policy](codex-pool-policy.md), [fleet execution boundary](2026-11-01-fleet-orchestration.md), [release verification](../RELEASE-VERIFICATION.md). December 27 handoff is a plan, not a claim of completed live tests.
 
+### 2026-12-27 — Independent remote Codex pilot (operator-provided execution report)
+
+Manual proof-of-transport passed; **not yet Rotoxy-managed execution**. ORA1 used its existing SSH access to launch independently authenticated Codex CLI jobs on two distinct remote workers against matching SHA-256 snapshots of the same 162 committed source/test files. Both workers reported Codex 0.180.0; initial noninteractive launches exited 127 because Node was absent from the SSH PATH. Launching through the existing login shells succeeded; no credentials or SSH settings changed. The pilot was read-only, with exclusions for sensitive files, fixtures, historical reports, configuration examples and binary assets.
+
+| Worker | UTC start | UTC finish | Duration | Exit |
+| --- | --- | --- | --- | --- |
+| ORA3 | 17:15:12 | 17:17:03 | 111s | 0 |
+| ORA5 | 17:15:12 | 17:15:59 | 47s | 0 |
+
+The operator supplied the remote shell START/END report, which records whole seconds, and hostname/host-specific execution evidence. Both jobs overlapped for 47 seconds at that precision. This establishes the manual two-host parallel dispatch pattern and returned findings, not native Rotoxy transport, model entitlement, three-host overlap, semantic verification or recovery. No behavioral tests were executed in this pilot.
+
+Next: integrate this proven transport pattern into the existing durable dispatcher with explicit host/worker registration and login-shell or controlled PATH invocation, pinned execution contract, isolated snapshot manifest, host-bound immutable receipts, independent acceptance checks and bounded failure handling. Verify the same two-worker pattern via Rotoxy itself, including durable result retrieval after coordinator disconnect, no duplicate replay, cancellation/timeout and unknown-state reconciliation. Preserve independent authentication and provider limits.
+
 ### 2026-12-27 — Gateway and model screening evidence (live vs next work)
 
 **Live, verified on the operator's fleet:** ORA3 Trio LiteLLM preserves its 15 chat aliases. Three formerly invalid decision-model-as-chat routes (`oracle-fast`, `trio-fast`, `cluster-fast`) now use the existing compact Gemma chat model with reasoning disabled; all three staged and live canaries passed exact outputs and completion. The separate decision-only Tev1 model remains installed. Oracle API advertises a LiteLLM URL but its active chat path directly calls Ollama; do not claim that the two gateways are already a chained inference path.
