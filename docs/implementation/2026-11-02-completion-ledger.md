@@ -3,6 +3,16 @@
 Current contract: [completion contract](../design/2026-11-02-completion-contract.md).
 Keep this ledger current; a source commit is not a deployed milestone.
 
+## 2026-12-28 — Oracle API to Trio inference bridge (live)
+
+The earlier statement that Oracle API had an unused LiteLLM endpoint is superseded **for the new explicit Trio path only**. Existing direct raw-model chat is unchanged. Live Oracle API now exposes authenticated, text-only `POST /v1/trio/chat/completions` and `trio_chat` on `/models/mcp`, alongside `oracle_chat`. The route admits the 15 fixed self-hosted Trio aliases, uses the configured fixed private origin and pre-existing server-side credential, returns bounded sanitized results, uses two local leases, rejects arbitrary endpoint/model/tool/stream overrides, and retains a lease until unresolved canceled work ends. No adapter auto-retry or semantic classification. Direct node locking and Trio least-busy scheduling remain separate; no global fleet-capacity guarantee or actual backend host identity for Trio results is claimed. `cluster-search` is inference, not SearXNG.
+
+Live audit: 15 distinct Trio aliases, 35 backend registrations, all configured model names present on six Ollama inventories. All existing raw Oracle registrations also present. Authenticated search returned three URLs (0.54s); two distinct crawler workers had 0.31s measured overlap; separate MCP crawl succeeded on third worker. Ten authenticated management/monitor/playground surfaces returned 200.
+
+Bridge acceptance: 20/20 isolated tests; 9/9 real staging canaries; 8/8 production canaries following idle preflight and targeted Oracle API recreate. Verified auth 401, invalid alias 422, MCP tool enumeration, exact Trio-fast response and stop, exact legacy direct Gemma response pinned to existing host, SearXNG three results, two-worker static crawl, extraction. Production image `sha256:1be6c8576ffa14f255a8614462964312b7e3c4e0c07f5d8f54417c88d55d0712`; private source/image backup and rollback tag `oracle-api:rollback-trio-20261228T100851Z` retained. Other service container IDs, compose and environment unchanged. No paid calls or model deletions.
+
+Next: verify Rotoxy's authorized connection to search/models MCP and explicit inference aliases; capability-aware task admission, durable scheduling, independent semantic verification, calibrated quality and global backpressure remain separate gates. Consider a restricted service credential when supported. Do not replace existing direct paths or advertise automatic prompt classification.
+
 ## Next-agent handoff — 2026-12-27 (supersedes older scheduling priorities)
 
 ### Operator environment and constraints
